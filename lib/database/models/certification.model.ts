@@ -13,6 +13,8 @@ export interface ICertificate extends Document {
   recipientEmail?: string;
   // E-poster / abstract title printed through the {work_title} placeholder.
   workTitle?: string;
+  // Co-authors of that e-poster, printed through the {co_authors} placeholder.
+  coAuthors?: string;
   // Set when the certificate belongs to one e-poster (one certificate per work).
   workId?: Schema.Types.ObjectId;
   emailStatus: "none" | "queued" | "sent" | "failed";
@@ -40,6 +42,7 @@ const CertificateSchema = new Schema<ICertificate>(
     recipientName: { type: String },
     recipientEmail: { type: String, lowercase: true, trim: true, index: true },
     workTitle: { type: String, trim: true },
+    coAuthors: { type: String, trim: true },
     workId: { type: Schema.Types.ObjectId, ref: "EventWork", required: false },
     emailStatus: {
       type: String,

@@ -34,6 +34,7 @@ type Issued = {
     recipientName: string
     recipientEmail: string
     workTitle: string
+    coAuthors: string
     emailStatus: "none" | "queued" | "sent" | "failed"
     emailSentAt: string | null
     emailError: string
@@ -69,6 +70,7 @@ export function IssuedCertificatesPanel({
     const [editName, setEditName] = useState("")
     const [editEmail, setEditEmail] = useState("")
     const [editWorkTitle, setEditWorkTitle] = useState("")
+    const [editCoAuthors, setEditCoAuthors] = useState("")
     const [printing, setPrinting] = useState<PrintableCertificate[] | null>(null)
     const [busy, setBusy] = useState(false)
 
@@ -124,7 +126,7 @@ export function IssuedCertificatesPanel({
 
     const openPrint = (rows: Issued[]) => {
         if (!activeTemplate) return
-        setPrinting(rows.map((c) => ({ _id: c._id, recipientName: c.recipientName, workTitle: c.workTitle, issuedAt: c.createdAt, template: activeTemplate })))
+        setPrinting(rows.map((c) => ({ _id: c._id, recipientName: c.recipientName, workTitle: c.workTitle, coAuthors: c.coAuthors, issuedAt: c.createdAt, template: activeTemplate })))
     }
 
     const sendEmails = async (rows: Issued[]) => {
@@ -160,7 +162,7 @@ export function IssuedCertificatesPanel({
     const saveEdit = async () => {
         if (!editing) return
         setBusy(true)
-        const result = await updateIssuedCertificate(editing._id, { recipientName: editName, recipientEmail: editEmail, workTitle: editWorkTitle })
+        const result = await updateIssuedCertificate(editing._id, { recipientName: editName, recipientEmail: editEmail, workTitle: editWorkTitle, coAuthors: editCoAuthors })
         setBusy(false)
         if (!result || "error" in result) {
             toast({ title: t("issued.actionFailed"), variant: "destructive" })
@@ -277,7 +279,7 @@ export function IssuedCertificatesPanel({
                                                     variant="ghost"
                                                     className="h-8 w-8"
                                                     title={t("issued.edit")}
-                                                    onClick={() => { setEditing(c); setEditName(c.recipientName); setEditEmail(c.recipientEmail); setEditWorkTitle(c.workTitle) }}
+                                                    onClick={() => { setEditing(c); setEditName(c.recipientName); setEditEmail(c.recipientEmail); setEditWorkTitle(c.workTitle); setEditCoAuthors(c.coAuthors) }}
                                                 >
                                                     <Pencil className="w-4 h-4" />
                                                 </Button>
@@ -323,6 +325,10 @@ export function IssuedCertificatesPanel({
                         <div className="space-y-1">
                             <Label>{t("issued.workTitle")}</Label>
                             <Textarea rows={3} value={editWorkTitle} onChange={(e) => setEditWorkTitle(e.target.value)} placeholder={t("issued.workTitlePlaceholder")} />
+                        </div>
+                        <div className="space-y-1">
+                            <Label>{t("issued.coAuthors")}</Label>
+                            <Textarea rows={2} value={editCoAuthors} onChange={(e) => setEditCoAuthors(e.target.value)} placeholder={t("issued.coAuthorsPlaceholder")} />
                         </div>
                     </div>
                     <DialogFooter>

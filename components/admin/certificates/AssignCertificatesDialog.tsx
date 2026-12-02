@@ -14,7 +14,7 @@ import { toast } from "@/hooks/use-toast"
 import { getCertificateCandidates, issueCertificates, type IssueRecipient } from "@/lib/actions/certificate.actions"
 import { ALL_PLANS, PlanFilterSelect, matchesPlanFilter, type PlanChoice } from "./PlanFilterSelect"
 
-type CandidateWork = { workId: string; title: string; status: string }
+type CandidateWork = { workId: string; title: string; coAuthors: string; status: string }
 type Candidate = {
     orderId: string
     name: string
@@ -22,14 +22,17 @@ type Candidate = {
     category: string
     plans: PlanChoice[]
     workTitle: string
+    coAuthors: string
     works: CandidateWork[]
 }
 // One selectable line: a registration, or one of its e-posters in per-poster mode.
 type Row = Candidate & { key: string; workId?: string }
 
-// A design that prints the e-poster title gets one certificate per e-poster.
+// A design that prints the e-poster title or its co-authors gets one certificate per e-poster.
 export const isPerWorkTemplate = (template: any) =>
-    (template?.elements || []).some((el: any) => typeof el?.content === "string" && el.content.includes("{work_title}"))
+    (template?.elements || []).some(
+        (el: any) => typeof el?.content === "string" && (el.content.includes("{work_title}") || el.content.includes("{co_authors}"))
+    )
 
 export function AssignCertificatesDialog({
     open,
@@ -52,10 +55,11 @@ export function AssignCertificatesDialog({
     const [search, setSearch] = useState("")
     const [planFilter, setPlanFilter] = useState(ALL_PLANS)
     const [selected, setSelected] = useState<Set<string>>(new Set())
-    const [manual, setManual] = useState<{ name: string; email: string; workTitle: string }[]>([])
+    const [manual, setManual] = useState<{ name: string; email: string; workTitle: string; coAuthors: string }[]>([])
     const [manualName, setManualName] = useState("")
     const [manualEmail, setManualEmail] = useState("")
     const [manualWorkTitle, setManualWorkTitle] = useState("")
+    const [manualCoAuthors, setManualCoAuthors] = useState("")
     const [isIssuing, setIsIssuing] = useState(false)
 
     const { data: candidates = [], isLoading } = useQuery<Candidate[]>({
@@ -69,7 +73,7 @@ export function AssignCertificatesDialog({
     const rows = useMemo<Row[]>(
         () =>
             perWork
-                ? candidates.flatMap((c) => c.works.map((w) => ({ ...c, key: w.workId, workId: w.workId, workTitle: w.title })))
+                ? candidates.flatMap((c) => c.works.map((w) => ({ ...c, key: w.workId, workId: w.workId, workTitle: w.title, coAuthors: w.coAuthors })))
                 : candidates.map((c) => ({ ...c, key: c.orderId })),
         [candidates, perWork]
     )
@@ -106,10 +110,11 @@ export function AssignCertificatesDialog({
     const addManual = () => {
         const name = manualName.trim()
         if (!name) return
-        setManual((prev) => [...prev, { name, email: manualEmail.trim(), workTitle: manualWorkTitle.trim() }])
+        setManual((prev) => [...prev, { name, email: manualEmail.trim(), workTitle: manualWorkTitle.trim(), coAuthors: manualCoAuthors.trim() }])
         setManualName("")
         setManualEmail("")
         setManualWorkTitle("")
+        setManualCoAuthors("")
     }
 
     const reset = () => {
@@ -120,6 +125,7 @@ export function AssignCertificatesDialog({
         setManualName("")
         setManualEmail("")
         setManualWorkTitle("")
+        setManualCoAuthors("")
     }
 
     const total = selected.size + manual.length
@@ -128,7 +134,7 @@ export function AssignCertificatesDialog({
         const recipients: IssueRecipient[] = [
             ...rows
                 .filter((c) => selected.has(c.key))
-                .map((c) => ({ orderId: c.orderId, workId: c.workId, name: c.name, email: c.email, workTitle: c.workTitle })),
+                .map((c) => ({ orderId: c.orderId, workId: c.workId, name: c.name, email: c.email, workTitle: c.workTitle, coAuthors: c.coAuthors })),
             ...manual,
         ]
         setIsIssuing(true)
@@ -191,6 +197,11 @@ export function AssignCertificatesDialog({
                                                         {!perWork && c.works.length > 1 && ` (+${c.works.length - 1})`}
                                                     </p>
                                                 )}
+                                                {perWork && c.coAuthors && (
+                                                    <p className="text-xs text-muted-foreground truncate" title={c.coAuthors}>
+                                                        {t("assign.coAuthorsPrefix")} {c.coAuthors}
+                                                    </p>
+                                                )}
                                             </div>
                                             {issued ? (
                                                 <Badge variant="secondary">{t("assign.alreadyIssued")}</Badge>
@@ -218,6 +229,7 @@ export function AssignCertificatesDialog({
                             </Button>
                         </div>
                         <Input value={manualWorkTitle} onChange={(e) => setManualWorkTitle(e.target.value)} placeholder={t("assign.manualWorkTitle")} onKeyDown={(e) => e.key === "Enter" && addManual()} />
+                        <Input value={manualCoAuthors} onChange={(e) => setManualCoAuthors(e.target.value)} placeholder={t("assign.manualCoAuthors")} onKeyDown={(e) => e.key === "Enter" && addManual()} />
                         {manual.length > 0 && (
                             <div className="flex flex-wrap gap-2">
                                 {manual.map((m, i) => (

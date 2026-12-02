@@ -113,6 +113,7 @@ export function CertificateTemplatesPanel({
                                                 eventEnd: event.end,
                                                 typeName: template.name,
                                                 workTitle: t("designer.sampleWorkTitle"),
+                                                coAuthors: t("designer.sampleCoAuthors"),
                                                 issueDate: new Date(),
                                                 certificateId: template._id,
                                                 verifyUrl: "https://badgi.net",

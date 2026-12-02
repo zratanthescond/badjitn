@@ -4895,7 +4895,7 @@
       "sampleNamePlaceholder": "اسم تجريبي",
       "properties": "الخصائص",
       "content": "المحتوى",
-      "variablesHint": "المتغيرات: '{name}'، '{name_no_title}'، '{event_title}'، '{event_date}'، '{certificate_type}'، '{issue_date}'، '{work_title}'",
+      "variablesHint": "المتغيرات: '{name}'، '{name_no_title}'، '{event_title}'، '{event_date}'، '{certificate_type}'، '{issue_date}'، '{work_title}'، '{co_authors}'",
       "font": "الخط",
       "size": "الحجم",
       "color": "اللون",
@@ -4914,7 +4914,9 @@
       "saveFailed": "فشل الحفظ.",
       "saved": "تم حفظ نوع الشهادة.",
       "fieldWorkTitle": "عنوان الملصق الإلكتروني",
-      "sampleWorkTitle": "عنوان الملصق الإلكتروني المقدَّم"
+      "sampleWorkTitle": "عنوان الملصق الإلكتروني المقدَّم",
+      "fieldCoAuthors": "المؤلفون المشاركون",
+      "sampleCoAuthors": "الاسم اللقب، الاسم اللقب"
     },
     "types": {
       "title": "أنواع الشهادات",
@@ -4950,6 +4952,8 @@
       "done": "{created, plural, =0 {لم تُنشأ أي شهادة} one {تم إنشاء شهادة واحدة} other {تم إنشاء # شهادات}}{skipped, plural, =0 {.} other {، وتم تجاهل # موجودة.}}",
       "failed": "فشل الإسناد.",
       "manualWorkTitle": "عنوان الملصق الإلكتروني (اختياري)",
+      "manualCoAuthors": "المؤلفون المشاركون (اختياري)",
+      "coAuthorsPrefix": "المؤلفون المشاركون:",
       "descriptionPerWork": "يعرض هذا النوع عنوان الملصق الإلكتروني: تُنشأ شهادة لكل ملصق (تُستبعد الملصقات المرفوضة).",
       "noWorks": "لا توجد ملصقات إلكترونية مقدَّمة لهذا الحدث."
     },
@@ -4990,7 +4994,9 @@
       "deleted": "{count, plural, one {تم حذف شهادة واحدة.} other {تم حذف # شهادات.}}",
       "actionFailed": "فشل الإجراء.",
       "workTitle": "عنوان الملصق الإلكتروني",
-      "workTitlePlaceholder": "العنوان المعروض عبر '{work_title}'"
+      "workTitlePlaceholder": "العنوان المعروض عبر '{work_title}'",
+      "coAuthors": "المؤلفون المشاركون",
+      "coAuthorsPlaceholder": "الأسماء المعروضة عبر '{co_authors}'"
     },
     "printer": {
       "documentTitle": "الشهادات",

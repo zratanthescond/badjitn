@@ -4895,7 +4895,7 @@
       "sampleNamePlaceholder": "Sample name",
       "properties": "Properties",
       "content": "Content",
-      "variablesHint": "Variables: '{name}', '{name_no_title}', '{event_title}', '{event_date}', '{certificate_type}', '{issue_date}', '{work_title}'",
+      "variablesHint": "Variables: '{name}', '{name_no_title}', '{event_title}', '{event_date}', '{certificate_type}', '{issue_date}', '{work_title}', '{co_authors}'",
       "font": "Font",
       "size": "Size",
       "color": "Color",
@@ -4914,7 +4914,9 @@
       "saveFailed": "Saving failed.",
       "saved": "Certificate type saved.",
       "fieldWorkTitle": "E-poster title",
-      "sampleWorkTitle": "Title of the presented e-poster"
+      "sampleWorkTitle": "Title of the presented e-poster",
+      "fieldCoAuthors": "Co-authors",
+      "sampleCoAuthors": "First Last, First Last"
     },
     "types": {
       "title": "Certificate types",
@@ -4950,6 +4952,8 @@
       "done": "{created, plural, =0 {No certificates created} one {# certificate created} other {# certificates created}}{skipped, plural, =0 {.} other {, # existing skipped.}}",
       "failed": "Assignment failed.",
       "manualWorkTitle": "E-poster title (optional)",
+      "manualCoAuthors": "Co-authors (optional)",
+      "coAuthorsPrefix": "Co-authors:",
       "descriptionPerWork": "This type shows the e-poster title: one certificate is created per e-poster (rejected e-posters are excluded).",
       "noWorks": "No e-posters submitted for this event."
     },
@@ -4990,7 +4994,9 @@
       "deleted": "{count, plural, one {# certificate deleted.} other {# certificates deleted.}}",
       "actionFailed": "The action failed.",
       "workTitle": "E-poster title",
-      "workTitlePlaceholder": "Title shown through '{work_title}'"
+      "workTitlePlaceholder": "Title shown through '{work_title}'",
+      "coAuthors": "Co-authors",
+      "coAuthorsPlaceholder": "Names shown through '{co_authors}'"
     },
     "printer": {
       "documentTitle": "Certificates",

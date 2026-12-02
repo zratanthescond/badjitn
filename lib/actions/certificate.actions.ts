@@ -150,7 +150,17 @@ const WORK_RANK: Record<string, number> = { approved: 0, submitted: 1, draft: 2 
 
 const REGISTRATION_EMAIL_FIELDS = ["email", "e-mail", "courriel"];
 
-type EventWorkRef = { workId: string; orderId: string; title: string; status: string };
+type EventWorkRef = { workId: string; orderId: string; title: string; coAuthors: string; status: string };
+
+// Co-authors printed through {co_authors}: the structured list when the work has
+// one, otherwise the legacy free-text field typed at submission.
+const formatCoAuthors = (work: any) => {
+  const structured = (Array.isArray(work.coAuthors) ? work.coAuthors : [])
+    .map((a: any) => `${a?.firstName || ""} ${a?.lastName || ""}`.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  if (structured.length) return structured.join(", ");
+  return String(work.clientInfo?.coAuthors || "").replace(/\s*[\r\n]+\s*/g, ", ").trim();
+};
 
 async function loadEventWorks(eventId: string) {
   const eventObjectId = new ObjectId(eventId);
@@ -158,7 +168,7 @@ async function loadEventWorks(eventId: string) {
     Order.find({ event: eventObjectId }, { buyer: 1, requiredUserInfo: 1 }).sort({ orderNumber: 1, createdAt: 1 }).lean(),
     EventWork.find(
       { eventId: eventObjectId, summaryStatus: { $ne: "rejected" }, title: { $nin: [null, ""] } },
-      { title: 1, orderId: 1, userId: 1, summaryStatus: 1, "clientInfo.correspondenceEmail": 1 }
+      { title: 1, orderId: 1, userId: 1, summaryStatus: 1, coAuthors: 1, "clientInfo.correspondenceEmail": 1, "clientInfo.coAuthors": 1 }
     )
       .sort({ resumeIndex: 1, submissionNumber: 1, createdAt: 1 })
       .lean(),
@@ -215,28 +225,34 @@ async function loadEventWorks(eventId: string) {
   for (const work of works as any[]) {
     const orderId = resolveOrder(work);
     if (!orderId) continue;
-    result.push({ workId: String(work._id), orderId, title: String(work.title).trim(), status: work.summaryStatus });
+    result.push({
+      workId: String(work._id),
+      orderId,
+      title: String(work.title).trim(),
+      coAuthors: formatCoAuthors(work),
+      status: work.summaryStatus,
+    });
   }
   return result;
 }
 
-// Best e-poster title of each registration, for certificates that are not tied
+// Best e-poster of each registration, for certificates that are not tied
 // to one specific work (one certificate per person).
-const bestTitleByOrder = (works: EventWorkRef[]) => {
+const bestWorkByOrder = (works: EventWorkRef[]) => {
   const best = new Map<string, EventWorkRef>();
   for (const work of works) {
     const current = best.get(work.orderId);
     if (!current || (WORK_RANK[work.status] ?? 9) < (WORK_RANK[current.status] ?? 9)) best.set(work.orderId, work);
   }
-  return new Map(Array.from(best, ([orderId, work]) => [orderId, work.title]));
+  return best;
 };
 
 export async function getCertificateCandidates(eventId: string) {
   await verifyOrganizerOrAdmin(eventId);
   const attendees = (await getAttendeesByEvent(eventId)) || [];
   const [plansByOrder, works] = await Promise.all([loadOrderPlans({ event: new ObjectId(eventId) }), loadEventWorks(eventId)]);
-  const titles = bestTitleByOrder(works);
-  const worksByOrder = new Map<string, { workId: string; title: string; status: string }[]>();
+  const bestWorks = bestWorkByOrder(works);
+  const worksByOrder = new Map<string, { workId: string; title: string; coAuthors: string; status: string }[]>();
   for (const { orderId, ...work } of works) {
     worksByOrder.set(orderId, [...(worksByOrder.get(orderId) || []), work]);
   }
@@ -248,7 +264,8 @@ export async function getCertificateCandidates(eventId: string) {
       email: a.email || "",
       category: a.category,
       plans: plansByOrder.get(orderId) || [],
-      workTitle: titles.get(orderId) || "",
+      workTitle: bestWorks.get(orderId)?.title || "",
+      coAuthors: bestWorks.get(orderId)?.coAuthors || "",
       works: worksByOrder.get(orderId) || [],
     };
   });
@@ -261,15 +278,17 @@ export async function getIssuedCertificates(eventId: string) {
     .sort({ createdAt: -1 })
     .lean();
   const orderIds = certificates.map((c: any) => c.orderId).filter(Boolean);
-  const needsWorks = certificates.some((c: any) => c.workTitle == null && (c.workId || c.orderId));
+  const needsWorks = certificates.some((c: any) => (c.workTitle == null || c.coAuthors == null) && (c.workId || c.orderId));
   const [plansByOrder, works] = await Promise.all([
     orderIds.length
       ? loadOrderPlans({ _id: { $in: orderIds }, event: new ObjectId(eventId) })
       : new Map<string, CertificatePlanChoice[]>(),
     needsWorks ? loadEventWorks(eventId) : ([] as EventWorkRef[]),
   ]);
-  const titleByWork = new Map(works.map((w) => [w.workId, w.title]));
-  const titleByOrder = bestTitleByOrder(works);
+  const workById = new Map(works.map((w) => [w.workId, w]));
+  const workByOrder = bestWorkByOrder(works);
+  const liveWork = (c: any) =>
+    c.workId ? workById.get(String(c.workId)) : c.orderId ? workByOrder.get(String(c.orderId)) : undefined;
   return toPlain(certificates).map((c: any) => ({
     _id: c._id,
     templateId: c.templateId,
@@ -278,10 +297,9 @@ export async function getIssuedCertificates(eventId: string) {
     plans: (c.orderId && plansByOrder.get(String(c.orderId))) || [],
     recipientName: c.recipientName || "",
     recipientEmail: c.recipientEmail || "",
-    // Certificates issued before the title was stored fall back to the live work title.
-    workTitle:
-      c.workTitle ??
-      ((c.workId ? titleByWork.get(String(c.workId)) : c.orderId && titleByOrder.get(String(c.orderId))) || ""),
+    // Certificates issued before these were stored fall back to the live work.
+    workTitle: c.workTitle ?? (liveWork(c)?.title || ""),
+    coAuthors: c.coAuthors ?? (liveWork(c)?.coAuthors || ""),
     emailStatus: c.emailStatus || "none",
     emailSentAt: c.emailSentAt || null,
     emailError: c.emailError || "",
@@ -290,7 +308,14 @@ export async function getIssuedCertificates(eventId: string) {
   }));
 }
 
-export type IssueRecipient = { orderId?: string; workId?: string; name: string; email?: string; workTitle?: string };
+export type IssueRecipient = {
+  orderId?: string;
+  workId?: string;
+  name: string;
+  email?: string;
+  workTitle?: string;
+  coAuthors?: string;
+};
 
 export async function issueCertificates({
   eventId,
@@ -341,6 +366,7 @@ export async function issueCertificates({
       const email = normalizeEmail(recipient.email);
       let orderId = recipient.orderId;
       let workTitle = recipient.workTitle?.trim() || undefined;
+      let coAuthors = recipient.coAuthors?.trim() || undefined;
       let workId: string | undefined;
 
       if (recipient.workId) {
@@ -353,6 +379,7 @@ export async function issueCertificates({
         workId = work.workId;
         orderId = work.orderId;
         workTitle = work.title;
+        coAuthors = work.coAuthors || undefined;
       } else {
         const manualKey = `${name.toLowerCase()}|${email}`;
         if ((orderId && existingOrders.has(orderId)) || existingManual.has(manualKey)) {
@@ -374,6 +401,7 @@ export async function issueCertificates({
         recipientName: name,
         recipientEmail: email || undefined,
         workTitle,
+        coAuthors,
         userId: email ? userByEmail.get(email) : undefined,
         emailStatus: "none",
       });
@@ -398,7 +426,12 @@ async function loadIssuedForEvent(ids: string[]) {
 
 export async function updateIssuedCertificate(
   id: string,
-  { recipientName, recipientEmail, workTitle }: { recipientName: string; recipientEmail?: string; workTitle?: string }
+  {
+    recipientName,
+    recipientEmail,
+    workTitle,
+    coAuthors,
+  }: { recipientName: string; recipientEmail?: string; workTitle?: string; coAuthors?: string }
 ) {
   try {
     const [certificate] = await loadIssuedForEvent([id]);
@@ -410,6 +443,7 @@ export async function updateIssuedCertificate(
     certificate.recipientEmail = email || undefined;
     // An explicit empty string is kept so it does not fall back to the work title.
     if (workTitle !== undefined) certificate.workTitle = workTitle.trim();
+    if (coAuthors !== undefined) certificate.coAuthors = coAuthors.trim();
     if (email) {
       const user = await User.findOne({ email }, { _id: 1 });
       certificate.userId = user?._id;
@@ -471,12 +505,14 @@ async function resolveCertificateView(certificate: any) {
   }
 
   let workTitle: string = certificate.workTitle ?? "";
-  if (certificate.workTitle == null && (certificate.workId || certificate.orderId)) {
+  let coAuthors: string = certificate.coAuthors ?? "";
+  if ((certificate.workTitle == null || certificate.coAuthors == null) && (certificate.workId || certificate.orderId)) {
     const works = await loadEventWorks(String(certificate.eventId));
-    workTitle =
-      (certificate.workId
-        ? works.find((w) => w.workId === String(certificate.workId))?.title
-        : bestTitleByOrder(works).get(String(certificate.orderId))) || "";
+    const work = certificate.workId
+      ? works.find((w) => w.workId === String(certificate.workId))
+      : bestWorkByOrder(works).get(String(certificate.orderId));
+    if (certificate.workTitle == null) workTitle = work?.title || "";
+    if (certificate.coAuthors == null) coAuthors = work?.coAuthors || "";
   }
 
   return toPlain({
@@ -484,6 +520,7 @@ async function resolveCertificateView(certificate: any) {
       _id: certificate._id,
       recipientName,
       workTitle,
+      coAuthors,
       issuedAt: certificate.approvedAt || certificate.createdAt,
       source: certificate.source || "request",
     },

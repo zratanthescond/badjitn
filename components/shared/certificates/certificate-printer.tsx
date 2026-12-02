@@ -12,6 +12,7 @@ export type PrintableCertificate = {
     _id: string
     recipientName: string
     workTitle?: string
+    coAuthors?: string
     issuedAt?: string | Date
     template: CertificateTemplateData & { name: string }
 }
@@ -70,6 +71,7 @@ export function CertificatePrinter({
                                     eventEnd: event.end,
                                     typeName: cert.template.name,
                                     workTitle: cert.workTitle,
+                                    coAuthors: cert.coAuthors,
                                     issueDate: cert.issuedAt,
                                     certificateId: cert._id,
                                     verifyUrl: certificateVerifyUrl(cert._id),

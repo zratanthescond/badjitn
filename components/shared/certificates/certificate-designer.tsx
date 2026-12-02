@@ -34,6 +34,7 @@ import {
     Underline,
     Upload,
     UserCircle,
+    Users,
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { saveCertificateTemplate } from "@/lib/actions/certificate.actions"
@@ -102,6 +103,7 @@ export function CertificateDesigner({ eventId, template, eventDetails, onSaved, 
         eventEnd: eventDetails.end,
         typeName: name || t("designer.typeNamePlaceholder"),
         workTitle: t("designer.sampleWorkTitle"),
+        coAuthors: t("designer.sampleCoAuthors"),
         issueDate: new Date(),
         certificateId: "000000000000000000000000",
         verifyUrl: "https://badgi.net/certificates/…",
@@ -294,6 +296,15 @@ export function CertificateDesigner({ eventId, template, eventDetails, onSaved, 
                                 >
                                     <Presentation className="w-4 h-4" />
                                     <span className="text-[10px]">{t("designer.fieldWorkTitle")}</span>
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    className="col-span-2 h-auto py-2 flex-col gap-1"
+                                    onClick={() => addText("{co_authors}", { fontSize: 14, width: 600, height: 50, x: Math.round(CANVAS_W / 2 - 300) })}
+                                >
+                                    <Users className="w-4 h-4" />
+                                    <span className="text-[10px]">{t("designer.fieldCoAuthors")}</span>
                                 </Button>
                             </div>
                         </div>

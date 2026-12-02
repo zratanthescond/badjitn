@@ -11,6 +11,7 @@ export type CertificateRenderData = {
   eventEnd?: string | Date | null;
   typeName: string;
   workTitle?: string | null;
+  coAuthors?: string | null;
   issueDate?: string | Date | null;
   certificateId: string;
   verifyUrl: string;
@@ -45,6 +46,7 @@ export const fillCertificatePlaceholders = (text: string, data: CertificateRende
     .replace(/{event_date}/g, formatEventDates(data.eventStart, data.eventEnd, locale))
     .replace(/{certificate_type}/g, data.typeName || "")
     .replace(/{work_title}/g, data.workTitle || "")
+    .replace(/{co_authors}/g, data.coAuthors || "")
     .replace(/{issue_date}/g, data.issueDate ? new Date(data.issueDate).toLocaleDateString(locale) : "")
     .replace(/{verify_url}/g, data.verifyUrl || "")
     .replace(/{qr_code}/g, data.certificateId || "");

@@ -4895,7 +4895,7 @@
       "sampleNamePlaceholder": "Nom d'exemple",
       "properties": "Propriétés",
       "content": "Contenu",
-      "variablesHint": "Variables : '{name}', '{name_no_title}', '{event_title}', '{event_date}', '{certificate_type}', '{issue_date}', '{work_title}'",
+      "variablesHint": "Variables : '{name}', '{name_no_title}', '{event_title}', '{event_date}', '{certificate_type}', '{issue_date}', '{work_title}', '{co_authors}'",
       "font": "Police",
       "size": "Taille",
       "color": "Couleur",
@@ -4914,7 +4914,9 @@
       "saveFailed": "L'enregistrement a échoué.",
       "saved": "Type de certificat enregistré.",
       "fieldWorkTitle": "Titre e-poster",
-      "sampleWorkTitle": "Titre de l'e-poster présenté"
+      "sampleWorkTitle": "Titre de l'e-poster présenté",
+      "fieldCoAuthors": "Co-auteurs",
+      "sampleCoAuthors": "Prénom Nom, Prénom Nom"
     },
     "types": {
       "title": "Types de certificats",
@@ -4950,6 +4952,8 @@
       "done": "{created, plural, =0 {Aucun certificat créé} one {# certificat créé} other {# certificats créés}}{skipped, plural, =0 {.} other {, # déjà existant(s) ignoré(s).}}",
       "failed": "L'attribution a échoué.",
       "manualWorkTitle": "Titre e-poster (optionnel)",
+      "manualCoAuthors": "Co-auteurs (optionnel)",
+      "coAuthorsPrefix": "Co-auteurs :",
       "descriptionPerWork": "Ce type affiche le titre de l'e-poster : un certificat est créé pour chaque e-poster (les e-posters refusés sont exclus).",
       "noWorks": "Aucun e-poster soumis pour cet événement."
     },
@@ -4990,7 +4994,9 @@
       "deleted": "{count, plural, one {# certificat supprimé.} other {# certificats supprimés.}}",
       "actionFailed": "L'action a échoué.",
       "workTitle": "Titre e-poster",
-      "workTitlePlaceholder": "Titre affiché via '{work_title}'"
+      "workTitlePlaceholder": "Titre affiché via '{work_title}'",
+      "coAuthors": "Co-auteurs",
+      "coAuthorsPlaceholder": "Noms affichés via '{co_authors}'"
     },
     "printer": {
       "documentTitle": "Certificats",

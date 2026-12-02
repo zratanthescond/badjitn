@@ -4895,7 +4895,7 @@
       "sampleNamePlaceholder": "Nombre de ejemplo",
       "properties": "Propiedades",
       "content": "Contenido",
-      "variablesHint": "Variables: '{name}', '{name_no_title}', '{event_title}', '{event_date}', '{certificate_type}', '{issue_date}', '{work_title}'",
+      "variablesHint": "Variables: '{name}', '{name_no_title}', '{event_title}', '{event_date}', '{certificate_type}', '{issue_date}', '{work_title}', '{co_authors}'",
       "font": "Fuente",
       "size": "Tamaño",
       "color": "Color",
@@ -4914,7 +4914,9 @@
       "saveFailed": "No se pudo guardar.",
       "saved": "Tipo de certificado guardado.",
       "fieldWorkTitle": "Título e-póster",
-      "sampleWorkTitle": "Título del e-póster presentado"
+      "sampleWorkTitle": "Título del e-póster presentado",
+      "fieldCoAuthors": "Coautores",
+      "sampleCoAuthors": "Nombre Apellido, Nombre Apellido"
     },
     "types": {
       "title": "Tipos de certificados",
@@ -4950,6 +4952,8 @@
       "done": "{created, plural, =0 {Ningún certificado creado} one {# certificado creado} other {# certificados creados}}{skipped, plural, =0 {.} other {, # existentes omitidos.}}",
       "failed": "La asignación falló.",
       "manualWorkTitle": "Título e-póster (opcional)",
+      "manualCoAuthors": "Coautores (opcional)",
+      "coAuthorsPrefix": "Coautores:",
       "descriptionPerWork": "Este tipo muestra el título del e-póster: se crea un certificado por e-póster (se excluyen los e-pósters rechazados).",
       "noWorks": "No hay e-pósters enviados para este evento."
     },
@@ -4990,7 +4994,9 @@
       "deleted": "{count, plural, one {# certificado eliminado.} other {# certificados eliminados.}}",
       "actionFailed": "La acción falló.",
       "workTitle": "Título e-póster",
-      "workTitlePlaceholder": "Título mostrado con '{work_title}'"
+      "workTitlePlaceholder": "Título mostrado con '{work_title}'",
+      "coAuthors": "Coautores",
+      "coAuthorsPlaceholder": "Nombres mostrados con '{co_authors}'"
     },
     "printer": {
       "documentTitle": "Certificados",
