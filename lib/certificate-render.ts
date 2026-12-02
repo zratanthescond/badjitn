@@ -36,7 +36,30 @@ export const formatEventDates = (start?: string | Date | null, end?: string | Da
   return `${formatDay(s, locale, true)} – ${formatDay(e, locale, true)}`;
 };
 
-export const fillCertificatePlaceholders = (text: string, data: CertificateRenderData) => {
+// Co-authors are often typed as "Name(Affiliation), Name(Affiliation)" or with
+// affiliation markers ("Name1,2*"): keep only the first and last names.
+export const coAuthorNamesOnly = (value?: string | null) => {
+  let text = String(value || "");
+  // Innermost brackets first so nested ones disappear too.
+  for (let prev = ""; prev !== text; ) {
+    prev = text;
+    text = text.replace(/\([^()]*\)|\[[^[\]]*\]|\{[^{}]*\}/g, " ");
+  }
+  // An affiliation left unclosed runs to the end of its entry.
+  text = text.replace(/[([{][^,;\n]*/g, " ");
+  return text
+    .split(/[,;\r\n]+/)
+    .map((name) =>
+      name
+        .replace(/[\d*†‡§¹²³⁴⁵⁶⁷⁸⁹⁰]+/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/^[\s\-–.:]+|[\s\-–.:]+$/g, "")
+    )
+    .filter((name) => /\p{L}/u.test(name))
+    .join(", ");
+};
+
+export const fillCertificatePlaceholders =(text: string, data: CertificateRenderData) => {
   if (!text) return "";
   const locale = data.locale || "fr";
   return text
@@ -46,7 +69,7 @@ export const fillCertificatePlaceholders = (text: string, data: CertificateRende
     .replace(/{event_date}/g, formatEventDates(data.eventStart, data.eventEnd, locale))
     .replace(/{certificate_type}/g, data.typeName || "")
     .replace(/{work_title}/g, data.workTitle || "")
-    .replace(/{co_authors}/g, data.coAuthors || "")
+    .replace(/{co_authors}/g, coAuthorNamesOnly(data.coAuthors))
     .replace(/{issue_date}/g, data.issueDate ? new Date(data.issueDate).toLocaleDateString(locale) : "")
     .replace(/{verify_url}/g, data.verifyUrl || "")
     .replace(/{qr_code}/g, data.certificateId || "");

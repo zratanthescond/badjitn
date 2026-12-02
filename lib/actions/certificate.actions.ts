@@ -8,6 +8,7 @@ import Event from "@/lib/database/models/event.model";
 import Order from "@/lib/database/models/order.model";
 import User from "@/lib/database/models/user.model";
 import EventWork from "@/lib/database/models/work.model";
+import { coAuthorNamesOnly } from "@/lib/certificate-render";
 import { verifyOrganizerOrAdmin } from "./auth.actions";
 import { useUser } from "./user.actions";
 import { getAttendeesByEvent } from "./badge.actions";
@@ -159,7 +160,7 @@ const formatCoAuthors = (work: any) => {
     .map((a: any) => `${a?.firstName || ""} ${a?.lastName || ""}`.replace(/\s+/g, " ").trim())
     .filter(Boolean);
   if (structured.length) return structured.join(", ");
-  return String(work.clientInfo?.coAuthors || "").replace(/\s*[\r\n]+\s*/g, ", ").trim();
+  return coAuthorNamesOnly(work.clientInfo?.coAuthors);
 };
 
 async function loadEventWorks(eventId: string) {
